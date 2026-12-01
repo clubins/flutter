@@ -5,8 +5,10 @@
 // Honesty rules the shapes encode:
 // - A sensor with no readings in the window parses with `readings: 0` and
 //   every metric block null — absent data is never rendered as zeros.
-// - Every aggregate carries its coverage (first/last reading, capture %,
-//   longest gap) so ingestion gaps stay visible next to the numbers.
+// - Summary and daily aggregates carry their coverage (first/last reading,
+//   capture %, longest gap) so ingestion gaps stay visible next to the
+//   numbers; hourly rows and nights are profile/ranking shapes without a
+//   coverage block.
 // - A metric block is present only when at least one reading contributed
 //   to it; fields are non-null unless documented otherwise.
 
@@ -323,8 +325,8 @@ class InsightsDailyDay {
   final InsightsActive? active;
   final InsightsQuiet? quiet;
   final InsightsPeak? peak;
-  final InsightsThresholds thresholds;
-  final InsightsCoverage coverage;
+  final InsightsThresholds? thresholds;
+  final InsightsCoverage? coverage;
 
   factory InsightsDailyDay.fromJson(Map<String, dynamic> json) =>
       InsightsDailyDay(
@@ -335,8 +337,8 @@ class InsightsDailyDay {
         active: _block(json['active'], InsightsActive.fromJson),
         quiet: _block(json['quiet'], InsightsQuiet.fromJson),
         peak: _block(json['peak'], InsightsPeak.fromJson),
-        thresholds: InsightsThresholds.fromJson(json['thresholds']),
-        coverage: InsightsCoverage.fromJson(json['coverage']),
+        thresholds: _block(json['thresholds'], InsightsThresholds.fromJson),
+        coverage: _block(json['coverage'], InsightsCoverage.fromJson),
       );
 }
 
@@ -429,14 +431,18 @@ class InsightsHourly {
   final String venueId;
   final DateTime from;
   final DateTime to;
-  final InsightsSplit split;
+
+  /// Raw wire value echoed by the API ('all' | 'weekday' | 'weekend' today).
+  /// Kept unparsed like [InsightsSummary.window] so a value the API adds
+  /// later degrades to display text instead of throwing at parse time.
+  final String split;
   final List<InsightsHourlyRow> hours;
 
   factory InsightsHourly.fromJson(Map<String, dynamic> json) => InsightsHourly(
     venueId: json['venueId'] as String,
     from: DateTime.parse(json['from'] as String),
     to: DateTime.parse(json['to'] as String),
-    split: InsightsSplit.values.byName(json['split'] as String),
+    split: json['split'] as String,
     hours: _rows(json['hours'], InsightsHourlyRow.fromJson),
   );
 }

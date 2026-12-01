@@ -81,24 +81,39 @@ void main() {
     expect(busy.active?.floorDba, isNull);
     expect(busy.quiet?.minutes, 720.0);
     expect(busy.peak?.dba, 77.2);
-    expect(busy.thresholds.above85Minutes, 0.0);
-    expect(busy.coverage.capturePct, 100.0);
-    expect(busy.coverage.longestGapMinutes, 0.0);
+    expect(busy.thresholds?.above85Minutes, 0.0);
+    expect(busy.coverage?.capturePct, 100.0);
+    expect(busy.coverage?.longestGapMinutes, 0.0);
 
     // The 48 h ingestion hole shows as a coverage gap, not as smooth data.
     final gap = daily.days[1];
     expect(gap.dateLocal, '2026-10-07');
-    expect(gap.coverage.longestGapMinutes, 2880.0);
-    expect(gap.coverage.capturePct, 63.5);
+    expect(gap.coverage?.longestGapMinutes, 2880.0);
+    expect(gap.coverage?.capturePct, 63.5);
 
     final quiet = daily.days[2];
     expect(quiet.active, isNull);
     expect(quiet.quiet?.meanDba, 15.7);
   });
 
+  test('a daily row with absent thresholds/coverage parses as null', () {
+    final json = fixture('daily');
+    final day = (json['days'][0] as Map<String, dynamic>)
+      ..remove('thresholds')
+      ..remove('coverage');
+    final row = InsightsDailyDay.fromJson(day);
+    expect(row.thresholds, isNull);
+    expect(row.coverage, isNull);
+  });
+
+  test('an unknown split value parses as its raw string', () {
+    final json = fixture('hourly')..['split'] = 'weekendday';
+    expect(InsightsHourly.fromJson(json).split, 'weekendday');
+  });
+
   test('hourly parses the split and per-hour rows', () {
     final hourly = InsightsHourly.fromJson(fixture('hourly'));
-    expect(hourly.split, InsightsSplit.all);
+    expect(hourly.split, 'all');
     expect(hourly.hours, hasLength(3));
 
     final night = hourly.hours[1];
