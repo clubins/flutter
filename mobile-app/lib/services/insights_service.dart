@@ -53,11 +53,11 @@ class InsightsService {
     DateTime? to,
     InsightsSplit split = InsightsSplit.all,
   }) async {
-    final uri = _rangeUri(
-      'hourly',
-      from,
-      to,
-    ).replace(queryParameters: {..._rangeQuery(from, to), 'split': split.name});
+    final uri = Uri.https(
+      _host,
+      _path('hourly'),
+      {..._rangeQuery(from, to), 'split': split.name},
+    );
     final response = await _get(uri);
     if (response.statusCode != 200) {
       throw Exception('Could not load hourly insights.');
@@ -76,11 +76,11 @@ class InsightsService {
     if (limit < 1 || limit > 31) {
       throw ArgumentError.value(limit, 'limit', 'must be between 1 and 31');
     }
-    final uri = _rangeUri(
-      'nights',
-      from,
-      to,
-    ).replace(queryParameters: {..._rangeQuery(from, to), 'limit': '$limit'});
+    final uri = Uri.https(
+      _host,
+      _path('nights'),
+      {..._rangeQuery(from, to), 'limit': '$limit'},
+    );
     final response = await _get(uri);
     if (response.statusCode != 200) {
       throw Exception('Could not load busiest nights.');

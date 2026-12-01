@@ -71,7 +71,7 @@ void main() {
 
   test('daily parses rows with a 48 h gap and an inactive day', () {
     final daily = InsightsDaily.fromJson(fixture('daily'));
-    expect(daily.days, hasLength(3));
+    expect(daily.days, hasLength(4));
 
     final busy = daily.days[0];
     expect(busy.dateLocal, '2026-10-03');
@@ -94,6 +94,17 @@ void main() {
     final quiet = daily.days[2];
     expect(quiet.active, isNull);
     expect(quiet.quiet?.meanDba, 15.7);
+
+    // Honest empty: a day without readings carries no metric blocks at all
+    // — thresholds and coverage included — and still parses.
+    final dark = daily.days[3];
+    expect(dark.dateLocal, '2026-10-12');
+    expect(dark.readings, 0);
+    expect(dark.active, isNull);
+    expect(dark.quiet, isNull);
+    expect(dark.peak, isNull);
+    expect(dark.thresholds, isNull);
+    expect(dark.coverage, isNull);
   });
 
   test('a daily row with absent thresholds/coverage parses as null', () {
@@ -130,6 +141,16 @@ void main() {
 
     // A bucket without paired A/C readings parses as an honest null.
     expect(hourly.hours[2].medianBassGapDb, isNull);
+  });
+
+  test('hourly keeps an unknown future split verbatim instead of crashing', () {
+    final hourly = InsightsHourly.fromJson({
+      ...fixture('hourly'),
+      'split': 'holiday',
+      'hours': const [],
+    });
+    expect(hourly.split, 'holiday');
+    expect(hourly.hours, isEmpty);
   });
 
   test('nights parse ranked rows with weekday labels', () {

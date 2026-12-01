@@ -65,7 +65,7 @@ void main() {
     final daily = await service.fetchDaily(from: from, to: to);
     expect(requests[0].url.queryParameters['from'], '2026-09-30T17:06:00.000Z');
     expect(requests[0].url.queryParameters['to'], '2026-10-30T17:06:00.000Z');
-    expect(daily.days, hasLength(3));
+    expect(daily.days, hasLength(4));
 
     final hourly = await service.fetchHourly(
       from: from,
@@ -73,6 +73,11 @@ void main() {
       split: InsightsSplit.weekend,
     );
     expect(requests[1].url.queryParameters['split'], 'weekend');
+    // The query is built once: from/to/split each appear exactly once.
+    final params = requests[1].url.query.split('&');
+    expect(params.where((p) => p.startsWith('from=')), hasLength(1));
+    expect(params.where((p) => p.startsWith('to=')), hasLength(1));
+    expect(params.where((p) => p.startsWith('split=')), hasLength(1));
     expect(hourly.hours, hasLength(3));
 
     final nights = await service.fetchNights(from: from, limit: 31);
@@ -88,6 +93,10 @@ void main() {
       client: MockClient((request) async => http.Response('', 200)),
     );
 
+    expect(
+      () => service.fetchNights(from: DateTime.utc(2026, 10, 1), limit: -1),
+      throwsArgumentError,
+    );
     expect(
       () => service.fetchNights(from: DateTime.utc(2026, 10, 1), limit: 0),
       throwsArgumentError,

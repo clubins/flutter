@@ -35,6 +35,17 @@
       "peak": { "dba": 22.9, "time": "2026-10-28T13:12:44Z" },
       "thresholds": { "above85Minutes": 0.0, "above90Minutes": 0.0, "above95Minutes": 0.0 },
       "coverage": { "firstReading": "2026-10-27T17:25:00Z", "lastReading": "2026-10-28T17:24:59Z", "capturePct": 100.0, "longestGapMinutes": 0.0 }
+    },
+    {
+      "sensorId": "288a6991-3bd4-4ad7-8953-3f6d8a932154",
+      "location": "Main Floor, Overhead",
+      "dateLocal": "2026-10-12",
+      "readings": 0,
+      "active": null,
+      "quiet": null,
+      "peak": null,
+      "thresholds": null,
+      "coverage": null
     }
   ]
 }
